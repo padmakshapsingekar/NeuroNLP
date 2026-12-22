@@ -1,7 +1,17 @@
+import os
+
+os.environ["USE_HUB_KERNELS"] = "0"
+
 import streamlit as st
 import joblib
 from pathlib import Path
 import pandas as pd
+from transformers import (
+    pipeline,
+    AutoTokenizer,
+    AutoModelForSequenceClassification
+)
+
 
 st.set_page_config(
     page_title="NeuroNLP | AI Sentiment Studio",
@@ -16,6 +26,27 @@ def load_model():
     return joblib.load(model_path)
 
 model = load_model()
+
+@st.cache_resource
+def load_transformer():
+
+    model_name = "distilbert/distilbert-base-uncased-finetuned-sst-2-english"
+
+    tokenizer = AutoTokenizer.from_pretrained(model_name)
+
+    model = AutoModelForSequenceClassification.from_pretrained(
+        model_name,
+        use_kernels=False
+    )
+
+    sentiment_model = pipeline(
+        "sentiment-analysis",
+        model=model,
+        tokenizer=tokenizer
+    )
+
+    return sentiment_model
+    
 
 # CUSTOM CSS
 st.markdown("""
@@ -116,13 +147,59 @@ st.markdown("""
 
 st.success("AI Model Loaded Successfully")
 
-# Create two tabs
-tab1, tab2 = st.tabs(["Single Review", "CSV Analysis"])
+with st.expander("🔍 How NeuroNLP Works"):
+
+    st.markdown("""
+    NeuroNLP uses two models to analyze movie reviews.
+
+    ### 1. Logistic Regression
+    - Trained using IMDb movie reviews.
+    - Uses TF-IDF to understand word importance.
+    - Provides fast sentiment predictions.
+
+    ### 2. DistilBERT
+    - A pre-trained Transformer model from Hugging Face.
+    - Understands context and relationships between words.
+    - Uses deep learning for sentiment classification.
+
+    ### 3. Model Comparison
+    Both models analyze the same review.
+    Their predictions and confidence scores are displayed
+    side by side for comparison.
+    """)
+
+# Create three tabs
+tab1, tab2, tab3 = st.tabs([
+    "Single Review",
+    "CSV Analysis",
+    "Compare Models"
+])
 
 # TAB 1: Single Review Analysis
 with tab1:
 
-    review = st.text_area("Enter your movie review:")
+    st.subheader("Try an Example Review")
+
+    examples = {
+        "Positive 😊": "This movie was absolutely fantastic. The acting was brilliant and the story was amazing.",
+        "Negative 😞": "This movie was boring and disappointing. The acting was terrible and the story made no sense.",
+        "Mixed 😐": "The acting was excellent, but the storyline was predictable and the ending was disappointing."
+    }
+
+    selected_example = st.selectbox(
+        "Choose an example",
+        ["Write my own review"] + list(examples.keys())
+    )
+
+    default_review = ""
+
+    if selected_example != "Write my own review":
+        default_review = examples[selected_example]
+
+    review = st.text_area(
+        "Enter your movie review:",
+        value=default_review
+    )
 
     if st.button("Analyze Sentiment"):
 
@@ -226,3 +303,109 @@ with tab2:
 
         except pd.errors.ParserError:
             st.error("Invalid CSV format! Please upload a valid CSV.")
+with tab3:
+
+    st.subheader("Compare Sentiment Models")
+
+    st.write(
+        "Compare predictions from Logistic Regression "
+        "and DistilBERT using the same review."
+    )
+
+    examples = {
+    "Positive 😊": "This movie was absolutely fantastic. The acting was brilliant and the story was amazing.",
+    "Negative 😞": "This movie was boring and disappointing. The acting was terrible and the story made no sense.",
+    "Mixed 😐": "The acting was excellent, but the storyline was predictable and the ending was disappointing."
+    }
+
+    # Function to update the text area
+    def update_compare_review():
+
+        selected = st.session_state.compare_example
+
+        if selected == "Write my own review":
+            st.session_state.compare_review = ""
+        else:
+            st.session_state.compare_review = examples[selected]
+
+
+    # Initialize text area state
+    if "compare_review" not in st.session_state:
+        st.session_state.compare_review = ""
+
+    selected_example = st.selectbox(
+        "Choose a review to compare",
+        ["Write my own review"] + list(examples.keys()),
+        key="compare_example",
+        on_change=update_compare_review
+    )
+
+    review = st.text_area(
+        "Enter a movie review",
+        key="compare_review"
+    )
+
+    if st.button("Compare Models"):
+
+        if not review.strip():
+            st.warning("Please enter a review.")
+
+        elif len(review.split()) < 3:
+            st.warning("Please enter at least 3 words.")
+
+        else:
+
+            with st.spinner("Analyzing with both models..."):
+
+                # Logistic Regression prediction
+                lr_prediction = model.predict([review])[0]
+                lr_probabilities = model.predict_proba([review])[0]
+                lr_confidence = max(lr_probabilities) * 100
+
+                # DistilBERT prediction
+                transformer = load_transformer()
+
+                tr_result = transformer(
+                    review,
+                    truncation=True
+                )[0]
+
+                tr_sentiment = tr_result["label"].capitalize()
+                tr_confidence = tr_result["score"] * 100
+
+            # Display results side by side
+            col1, col2 = st.columns(2)
+
+            with col1:
+                st.markdown("### Logistic Regression")
+
+                if lr_prediction == 1:
+                    st.success("Positive 😊")
+                else:
+                    st.error("Negative 😞")
+
+                st.metric(
+                    "Confidence",
+                    f"{lr_confidence:.2f}%"
+                )
+
+            with col2:
+                st.markdown("### DistilBERT")
+
+                if tr_sentiment == "Positive":
+                    st.success("Positive 😊")
+                else:
+                    st.error("Negative 😞")
+
+                st.metric(
+                    "Confidence",
+                    f"{tr_confidence:.2f}%"
+                )
+
+            if (
+                ("Positive" if lr_prediction == 1 else "Negative")
+                == tr_sentiment
+            ):
+                st.info("Both models agree! 🤝")
+            else:
+                st.warning("The models have different predictions.")

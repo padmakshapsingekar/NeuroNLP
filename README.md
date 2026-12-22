@@ -1,25 +1,34 @@
 # 🧠 NeuroNLP – Semantic Text Intelligence & Sentiment Studio
 
-An AI-powered sentiment analysis application that analyses movie reviews and classifies them as Positive or Negative using Machine Learning.
+An AI-powered sentiment analysis application that analyzes movie reviews and classifies them as Positive or Negative using Machine Learning and Transformer-based NLP models.
 
-Built using Python, Scikit-learn and Streamlit.
+Built using Python, Scikit-learn, Hugging Face Transformers, PyTorch and Streamlit.
 
 ## 🚀 Project Overview
 
-NeuroNLP is a sentiment analysis system developed using the IMDb movie reviews dataset.
+NeuroNLP is a sentiment analysis system developed using the IMDb 50K Movie Reviews Dataset.
 
-The project uses Natural Language Processing (NLP) and Machine Learning techniques to understand the sentiment expressed in movie reviews.
+The project uses Natural Language Processing (NLP), Machine Learning and Deep Learning techniques to understand the sentiment expressed in movie reviews.
 
-The trained model is integrated into an interactive Streamlit web application.
+It integrates two sentiment analysis models:
+
+- Logistic Regression – A custom-trained Machine Learning model.
+- DistilBERT – A pre-trained Transformer model from Hugging Face.
+
+Both models are integrated into an interactive Streamlit web application, allowing users to analyze reviews and compare model predictions.
 
 ## ✨ Features
 
 - Single Review Sentiment Analysis
 - CSV-Based Batch Sentiment Analysis
 - Positive and Negative Sentiment Classification
-- Prediction Confidence Score
+- Prediction Confidence Scores
 - Sentiment Distribution Visualization
 - Downloadable Prediction Results
+- Logistic Regression and DistilBERT Comparison
+- Side-by-Side Model Predictions
+- Interactive Example Reviews
+- Model Information Section
 - Input Validation and Error Handling
 - Interactive and User-Friendly Interface
 
@@ -29,15 +38,19 @@ The trained model is integrated into an interactive Streamlit web application.
 - Pandas
 - Scikit-learn
 - Streamlit
+- Hugging Face Transformers
+- PyTorch
 - Joblib
 - NLP
 - Machine Learning
+- Deep Learning
 - TF-IDF Vectorization
 - Logistic Regression
+- DistilBERT
 
 ## 🤖 Machine Learning Model
 
-The model was trained using the IMDb 50K Movie Reviews Dataset.
+The custom Logistic Regression model was trained using the IMDb 50K Movie Reviews Dataset.
 
 Model development included:
 
@@ -49,14 +62,48 @@ Model development included:
 - Confusion matrix analysis
 - Saving the trained model using Joblib
 
-### Model Performance
+### Logistic Regression Performance
 
-The best-performing unigram Logistic Regression model achieved:
+The best-performing unigram TF-IDF Logistic Regression model achieved:
 
 | Metric | Score |
 |---|---:|
 | Accuracy | 90.28% |
 | F1-Score | 90.46% |
+
+## 🧠 Transformer Integration – DistilBERT
+
+NeuroNLP also integrates a pre-trained DistilBERT sentiment analysis model from Hugging Face.
+
+Model used:
+
+`distilbert/distilbert-base-uncased-finetuned-sst-2-english`
+
+Features include:
+
+- Pre-trained Transformer-based sentiment classification.
+- Context-aware text analysis.
+- Confidence score generation.
+- Cached model loading for improved application performance.
+- Long-text handling using truncation.
+
+## ⚖️ Model Comparison
+
+Both models were evaluated on the same selected IMDb review sample.
+
+| Metric | Logistic Regression | DistilBERT |
+|---|---:|---:|
+| Accuracy | 91.67% | 85.67% |
+| Total Prediction Time | 0.544 sec | 4.304 sec |
+| Average Time per Review | 1.812 ms | 14.347 ms |
+
+### Observations
+
+- Logistic Regression achieved higher accuracy in this experiment.
+- Logistic Regression was significantly faster than DistilBERT.
+- DistilBERT demonstrated the computational cost of using a Transformer-based model.
+
+These results represent the recorded experiment and may vary with hardware and evaluation settings.
 
 ## 💻 Installation and Setup
 
@@ -100,6 +147,8 @@ python -m streamlit run app.py
 
 The application will open in your browser.
 
+**Note:** The DistilBERT model is downloaded from Hugging Face when it is loaded for the first time. An internet connection is required for the initial download.
+
 ## 📂 Project Structure
 
 ```text
@@ -114,21 +163,31 @@ NeuroNLP/
 └── screenshots/
     ├── home.png
     ├── single_review.png
-    └── csv_analysis.png
+    ├── csv_analysis.png
+    └── compare_models.png
 ```
 
 ## 📸 Application Screenshots
 
-Add your application screenshots in the `screenshots` folder.
+### Home Page
+![NeuroNLP Home](screenshots/home.png)
 
-![NeuroNLP Application](screenshots/home.png)
+### Single Review Analysis
+![Single Review](screenshots/single_review.png)
+
+### CSV Batch Analysis
+![CSV Analysis](screenshots/csv_analysis.png)
+
+### Model Comparison
+![Model Comparison](screenshots/compare_models.png)
 
 ## 🔮 Future Improvements
 
 - Improve model performance with advanced NLP techniques.
-- Add more machine learning models for comparison.
+- Experiment with additional Transformer models.
 - Deploy the application online.
-- Add sentiment analysis for additional text categories.
+- Add similarity-based review search.
+- Extend sentiment analysis to additional text categories.
 
 ## 👨‍💻 Author
 
